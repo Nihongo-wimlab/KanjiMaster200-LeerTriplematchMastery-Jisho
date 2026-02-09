@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanji Master 101-200</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap');
+        body { font-family: 'ui-sans-serif', system-ui, sans-serif; background-color: #F0F4F8; }
+        .kanji-font { font-family: "Hiragino Kaku Gothic Pro", "Meiryo", "MS PGothic", "Noto Sans JP", sans-serif; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useCallback } = React;
+
+        const KANJI_DATA = [
+            { id: 101, kanji: "京", onyomi: "キョウ", kunyomi: "みやこ", meaning: "Hoofdstad", sentenceOn: "東京に行きます。", romajiOn: "Toukyou ni ikimasu.", transOn: "Ik ga naar Tokyo.", sentenceKun: "京の町並み。", romajiKun: "Miyako no machinami.", transKun: "De straten van de hoofdstad." },
+            { id: 102, kanji: "都", onyomi: "ト", kunyomi: "みやこ", meaning: "Metropool", sentenceOn: "都合が悪いです。", romajiOn: "Tsugou ga warui desu.", transOn: "Het komt niet goed uit.", sentenceKun: "京都は古都です。", romajiKun: "Kyouto wa koto desu.", transKun: "Kyoto is een oude hoofdstad." },
+            { id: 103, kanji: "理", onyomi: "リ", kunyomi: "ことわり", meaning: "Reden/Logica", sentenceOn: "料理を作ります。", romajiOn: "Ryouri o tsukurimasu.", transOn: "Ik ga koken.", sentenceKun: "無理をしないで。", romajiKun: "Muri o shinaide.", transKun: "Overdrijf het niet." },
+            { id: 104, kanji: "意", onyomi: "イ", kunyomi: "おも(い)", meaning: "Gedachte/Mening", sentenceOn: "意味が分かりますか？", romajiOn: "Imi ga wakarimasu ka?", transOn: "Begrijp je de betekenis?", sentenceKun: "意外な結果です。", romajiKun: "Igai na kekka desu.", transKun: "Het is een onverwacht resultaat." },
+            { id: 105, kanji: "用", onyomi: "ヨウ", kunyomi: "もち(いる)", meaning: "Gebruik", sentenceOn: "用意ができました。", romajiOn: "Youi ga dekimashita.", transOn: "De voorbereidingen zijn klaar.", sentenceKun: "筆を用いる。", romajiKun: "Fude o mochiiru.", transKun: "Een penseel gebruiken." },
+            { id: 106, kanji: "主", onyomi: "シュ", kunyomi: "ぬし", meaning: "Heer/Hoofd", sentenceOn: "主な原因を探す。", romajiOn: "Omona gen-in o sagasu.", transOn: "Zoek naar de belangrijkste oorzaak.", sentenceKun: "持ち主は誰ですか？", romajiKun: "Mochinushi wa dare desu ka?", transKun: "Wie is de eigenaar?" },
+            { id: 107, kanji: "使", onyomi: "シ", kunyomi: "つか(う)", meaning: "Gebruiken", sentenceOn: "大使館へ行こう。", romajiOn: "Taishikan e ikou.", transOn: "Laten we naar de ambassade gaan.", sentenceKun: "箸を使って食べる。", romajiKun: "Hashi o tsukatte taberu.", transKun: "Eten met eetstokjes." },
+            { id: 108, kanji: "始", onyomi: "シ", kunyomi: "はじ(める)", meaning: "Beginnen", sentenceOn: "開始時間は十時です。", romajiOn: "Kaishi jikan wa juuji desu.", transOn: "De starttijd is tien uur.", sentenceKun: "勉強を始める。", romajiKun: "Benkyou o hajimeru.", transKun: "Beginnen met studeren." },
+            { id: 109, kanji: "朝", onyomi: "チョウ", kunyomi: "あさ", meaning: "Ochtend", sentenceOn: "朝食を食べましたか？", romajiOn: "Choushoku o tabemashita ka?", transOn: "Heb je ontbeten?", sentenceKun: "朝早く起きる。", romajiKun: "Asa hayaku okiru.", transKun: "Vroeg in de ochtend opstaan." },
+            { id: 110, kanji: "昼", onyomi: "チュウ", kunyomi: "ひる", meaning: "Middag", sentenceOn: "昼食の時間です。", romajiOn: "Chuushoku no jikan desu.", transOn: "Het is tijd voor de lunch.", sentenceKun: "昼休みは一時間だ。", romajiKun: "Hiruyasumi wa ichijikan da.", transKun: "De middagpauze is één uur." },
+            { id: 111, kanji: "夜", onyomi: "ヤ", kunyomi: "よる", meaning: "Nacht", sentenceOn: "夜食を食べよう。", romajiOn: "Yashoku o tabeyou.", transOn: "Laten we een nachtelijke snack eten.", sentenceKun: "夜は暗いです。", romajiKun: "Yoru wa kurui desu.", transKun: "De nacht is donker." },
+            { id: 112, kanji: "待", onyomi: "タイ", kunyomi: "ま(つ)", meaning: "Wachten", sentenceOn: "期待しています。", romajiOn: "Kitai shite imasu.", transOn: "Ik heb hoge verwachtingen.", sentenceKun: "駅で友達を待つ。", romajiKun: "Eki de tomodachi o matsu.", transKun: "Op het station wachten op een vriend." },
+            { id: 113, kanji: "持", onyomi: "ジ", kunyomi: "も(つ)", meaning: "Vasthouden/Hebben", sentenceOn: "持参してください。", romajiOn: "Jisan shite kudasai.", transOn: "Breng het alstublieft mee.", sentenceKun: "カバンを持っています。", romajiKun: "Kaban o motte imasu.", transKun: "Ik heb een tas vast." },
+            { id: 114, kanji: "特", onyomi: "トク", kunyomi: "こと", meaning: "Speciaal", sentenceOn: "特別な日ですね。", romajiOn: "Tokubetsu na hi desu ne.", transOn: "Het is een speciale dag, nietwaar?", sentenceKun: "特にありません。", romajiKun: "Toku ni arimasen.", transKun: "Niet in het bijzonder." },
+            { id: 115, kanji: "別", onyomi: "ベツ", kunyomi: "わか(れる)", meaning: "Afscheiden/Apart", sentenceOn: "別の方法を考えよう。", romajiOn: "Betsu no houhou o kangaeyou.", transOn: "Laten we aan een andere methode denken.", sentenceKun: "道が分かれる。", romajiKun: "Michi ga wakareru.", transKun: "De weg splitst zich." },
+            { id: 116, kanji: "有", onyomi: "ユウ", kunyomi: "あ(る)", meaning: "Bestaan/Hebben", sentenceOn: "有名な歌手です。", romajiOn: "Yuumei na kashu desu.", transOn: "Het is een beroemde zanger.", sentenceKun: "有限の資源。", romajiKun: "Yuugen no shigen.", transKun: "Eindige bronnen." },
+            { id: 117, kanji: "便", onyomi: "ベン", kunyomi: "たより", meaning: "Gemak/Post", sentenceOn: "便利な道具だ。", romajiOn: "Benri na dougu da.", transOn: "Het is een handig hulpmiddel.", sentenceKun: "便りがないのは無事な証拠。", romajiKun: "Tayori ga nai no wa buji na shouko.", transKun: "Geen bericht is goed bericht." },
+            { id: 118, kanji: "利", onyomi: "リ", kunyomi: "き(く)", meaning: "Voordeel", sentenceOn: "利点を説明する。", romajiOn: "Riten o setsumei suru.", transOn: "Het voordeel uitleggen.", sentenceKun: "左利きです。", romajiKun: "Hidarikiki desu.", transKun: "Ik ben linkshandig." },
+            { id: 119, kanji: "不", onyomi: "フ", kunyomi: "ず", meaning: "Niet/On-", sentenceOn: "不便を感じます。", romajiOn: "Fuben o kanjimasu.", transOn: "Ik ervaar ongemak.", sentenceKun: "不足している。", romajiKun: "Fusoku shite iru.", transKun: "Er is een tekort." },
+            { id: 120, kanji: "切", onyomi: "セツ", kunyomi: "き(る)", meaning: "Snijden", sentenceOn: "親切な人です。", romajiOn: "Shinsetsu na hito desu.", transOn: "Hij is een vriendelijk persoon.", sentenceKun: "ハサミで切る。", romajiKun: "Hasami de kiru.", transKun: "Snijden met een schaar." },
+            { id: 121, kanji: "元", onyomi: "ゲン", kunyomi: "もto", meaning: "Oorsprong", sentenceOn: "元気を出して。", romajiOn: "Genki o dashite.", transOn: "Verman jezelf / Hou moed.", sentenceKun: "元の場所に戻す。", romajiKun: "Moto no basho ni modosu.", transKun: "Terugzetten op de oorspronkelijke plek." },
+            { id: 122, kanji: "勉", onyomi: "ベン", kunyomi: "つと(める)", meaning: "Inspanning", sentenceOn: "勉強しましょう。", romajiOn: "Benkyou shimashou.", transOn: "Laten we studeren.", sentenceKun: "勉学に励む。", romajiKun: "Bengaku ni hagemu.", transKun: "Zich toeleggen op de studie." },
+            { id: 123, kanji: "強", onyomi: "キョウ", kunyomi: "つよ(い)", meaning: "Sterk", sentenceOn: "強調して言う。", romajiOn: "Kyouchou shite iu.", transOn: "Met nadruk zeggen.", sentenceKun: "風が強いです。", romajiKun: "Kaze ga tsuyoi desu.", transKun: "De wind is sterk." },
+            { id: 124, kanji: "飯", onyomi: "ハン", kunyomi: "めし", meaning: "Maaltijd/Rijst", sentenceOn: "ご飯を食べよう。", romajiOn: "Gohan o tabeyou.", transOn: "Laten we eten.", sentenceKun: "晩飯の時間だ。", romajiKun: "Banmeshi no jikan da.", transKun: "Het is tijd voor het avondeten." },
+            { id: 125, kanji: "堂", onyomi: "ドウ", kunyomi: "どう", meaning: "Hal/Publiek", sentenceOn: "食堂で会おう。", romajiOn: "Shokudou de aou.", transOn: "Laten we afspreken in de kantine.", sentenceKun: "堂々としている。", romajiKun: "Doudou to shite iru.", transKun: "Hij gedraagt zich waardig." },
+            { id: 126, kanji: "建", onyomi: "ケン", kunyomi: "た(てる)", meaning: "Bouwen", sentenceOn: "建設工事が始まる。", romajiOn: "Kensetsu kouji ga hajimaru.", transOn: "De bouwwerkzaamheden beginnen.", sentenceKun: "家を建てる。", romajiKun: "Ie o tateru.", transKun: "Een huis bouwen." },
+            { id: 127, kanji: "物", onyomi: "ブツ", kunyomi: "もの", meaning: "Ding/Object", sentenceOn: "荷物を運ぶ。", romajiOn: "Nimotsu o hakobu.", transOn: "Bagage vervoeren.", sentenceKun: "忘れ物をした。", romajiKun: "Wasuremono o shita.", transKun: "Ik ben iets vergeten." },
+            { id: 128, kanji: "品", onyomi: "ヒン", kunyomi: "しな", meaning: "Goederen/Artikel", sentenceOn: "商品はどこですか？", romajiOn: "Shouhin wa doko desu ka?", transOn: "Waar zijn de producten?", sentenceKun: "品物が届いた。", romajiKun: "Shinamono ga todoita.", transKun: "De goederen zijn aangekomen." },
+            { id: 129, kanji: "市", onyomi: "シ", kunyomi: "いち", meaning: "Stad/Markt", sentenceOn: "市役所へ行く。", romajiOn: "Shiyakusho e iku.", transOn: "Naar het stadhuis gaan.", sentenceKun: "市場へ買い出し。", romajiKun: "Ichiba e kaidashi.", transKun: "Boodschappen doen op de markt." },
+            { id: 130, kanji: "走", onyomi: "ソウ", kunyomi: "はし(る)", meaning: "Rennen", sentenceOn: "走者が交代する。", romajiOn: "Sousha ga koutai suru.", transOn: "De loper wordt gewisseld.", sentenceKun: "公園を走る。", romajiKun: "Kouen o hashiru.", transKun: "Rennen in het park." },
+            { id: 131, kanji: "起", onyomi: "キ", kunyomi: "お(きる)", meaning: "Opstaan/Gebeuren", sentenceOn: "起床時間は六時だ。", romajiOn: "Kishou jikan wa rokuji da.", transOn: "De opstatijd is zes uur.", sentenceKun: "明日、早く起きる。", romajiKun: "Ashita, hayaku okiru.", transKun: "Morgen sta ik vroeg op." },
+            { id: 132, kanji: "帰", onyomi: "キ", kunyomi: "かえ(る)", meaning: "Terugkeren", sentenceOn: "帰国を準備する。", romajiOn: "Kikoku o junbi suru.", transOn: "De terugkeer naar het land voorbereiden.", sentenceKun: "家へ帰ります。", romajiKun: "Ie e kaerimasu.", transKun: "Ik ga naar huis." },
+            { id: 133, kanji: "歩", onyomi: "ホ", kunyomi: "ある(く)", meaning: "Lopen", sentenceOn: "歩道橋を渡る。", romajiOn: "Hodoukyou o wataru.", transOn: "De loopbrug oversteken.", sentenceKun: "ゆっくり歩く。", romajiKun: "Yukkuri aruku.", transKun: "Langzaam lopen." },
+            { id: 134, kanji: "送", onyomi: "ソウ", kunyomi: "おく(る)", meaning: "Verzenden", sentenceOn: "送信完了です。", romajiOn: "Soushin kanryou desu.", transOn: "De verzending is voltooid.", sentenceKun: "手紙を送る。", romajiKun: "Tegami o okuru.", transKun: "Een brief verzenden." },
+            { id: 135, kanji: "発", onyomi: "ハツ", kunyomi: "た(つ)", meaning: "Vertrek/Uitzenden", sentenceOn: "発表を始めます。", romajiOn: "Happyou o hajimemasu.", transOn: "We beginnen de presentatie.", sentenceKun: "列車が発つ。", romajiKun: "Ressha ga tatsu.", transKun: "De trein vertrekt." },
+            { id: 136, kanji: "住", onyomi: "ジュウ", kunyomi: "す(む)", meaning: "Wonen", sentenceOn: "住所を教えて。", romajiOn: "Juusho o oshiete.", transOn: "Geef me je adres alstublieft.", sentenceKun: "日本に住みたい。", romajiKun: "Nihon ni sumitai.", transKun: "Ik wil in Japan wonen." },
+            { id: 137, kanji: "所", onyomi: "ショ", kunyomi: "ところ", meaning: "Plaats", sentenceOn: "長所を述べる。", romajiOn: "Chousho o noberu.", transOn: "Noem je sterke punten.", sentenceKun: "いい所ですね。", romajiKun: "Ii tokoro desu ne.", transKun: "Het is een mooie plek, hè?" },
+            { id: 138, kanji: "場", onyomi: "ジョウ", kunyomi: "ば", meaning: "Locatie", sentenceOn: "場所を確認する。", romajiOn: "Basho o kakunin suru.", transOn: "De locatie bevestigen.", sentenceKun: "その場に座る。", romajiKun: "Sono ba ni suwaru.", transKun: "Op die plek gaan zitten." },
+            { id: 139, kanji: "映", onyomi: "エイ", kunyomi: "うつ(る)", meaning: "Projecteren", sentenceOn: "映画を見よう。", romajiOn: "Eiga o miyou.", transOn: "Laten we een film kijken.", sentenceKun: "鏡に映る。", romajiKun: "Kagami ni utsuru.", transKun: "Gerspiegeld worden in de spiegel." },
+            { id: 140, kanji: "画", onyomi: "ガ", kunyomi: "え", meaning: "Plaatje/Schilderij", sentenceOn: "漫画が大好きだ。", romajiOn: "Manga ga daisuki da.", transOn: "Ik hou van manga.", sentenceKun: "画家に頼む。", romajiKun: "Gaka ni tanomu.", transKun: "Het aan een schilder vragen." },
+            { id: 141, kanji: "写", onyomi: "シャ", kunyomi: "うつ(す)", meaning: "Kopiëren/Foto", sentenceOn: "写真を撮ります。", romajiOn: "Shashin o torimasu.", transOn: "Ik maak een foto.", sentenceKun: "ノートを写す。", romajiKun: "Nooto o utsusu.", transKun: "De aantekeningen overschrijven." },
+            { id: 142, kanji: "真", onyomi: "シン", kunyomi: "ま", meaning: "Waarheid/Puur", sentenceOn: "真実を話す。", romajiOn: "Shinjitsu o hanasu.", transOn: "De waarheid spreken.", sentenceKun: "真上に見える。", romajiKun: "Maue ni mieru.", transKun: "Het is direct boven je te zien." },
+            { id: 143, kanji: "字", onyomi: "ジ", kunyomi: "あざ", meaning: "Karakter", sentenceOn: "漢字は難しい。", romajiOn: "Kanji wa muzukashii.", transOn: "Kanji is moeilijk.", sentenceKun: "文字を読む。", romajiKun: "Moji o yomu.", transKun: "Karakters lezen." },
+            { id: 144, kanji: "文", onyomi: "ブン", kunyomi: "ふみ", meaning: "Zin/Tekst", sentenceOn: "文章を作る。", romajiOn: "Bunshou o tsukuru.", transOn: "Een zin maken.", sentenceKun: "注文は？", romajiKun: "Chuumon wa?", transKun: "Wat is de bestelling?" },
+            { id: 145, kanji: "英", onyomi: "エイ", kunyomi: "はなぶさ", meaning: "Briljant/Engels", sentenceOn: "英語が得意だ。", romajiOn: "Eigo ga tokui da.", transOn: "Ik ben goed in Engels.", sentenceKun: "英国へ行く。", romajiKun: "Eikoku e iku.", transKun: "Naar het Verenigd Koninkrijk gaan." },
+            { id: 146, kanji: "考", onyomi: "コウ", kunyomi: "かんが(える)", meaning: "Denken", sentenceOn: "思考を深める。", romajiOn: "Shikou o fukameru.", transOn: "Het denken verdiepen.", sentenceKun: "よく考えて。", romajiKun: "Yoku kangaete.", transKun: "Denk er goed over na." },
+            { id: 147, kanji: "教", onyomi: "キョウ", kunyomi: "おし(える)", meaning: "Onderwijzen", sentenceOn: "教科書を開く。", romajiOn: "Kyoukasho o hiraku.", transOn: "Het leerboek openen.", sentenceKun: "道を教える。", romajiKun: "Michi o oshieru.", transKun: "De weg wijzen." },
+            { id: 148, kanji: "室", onyomi: "シツ", kunyomi: "むろ", meaning: "Kamer", sentenceOn: "教室はあちら。", romajiOn: "Kyoushitsu wa achira.", transOn: "Het klaslokaal is die kant op.", sentenceKun: "地下室に隠れる。", romajiKun: "Chikashitsu ni kakureru.", transKun: "Zich verstoppen in de kelder." },
+            { id: 149, kanji: "牛", onyomi: "ギュウ", kunyomi: "うし", meaning: "Koe", sentenceOn: "牛乳を飲む。", romajiOn: "Gyuunyuu o nomu.", transOn: "Melk drinken.", sentenceKun: "牛が鳴いている。", romajiKun: "Ushi ga naite iru.", transKun: "De koe loeit." },
+            { id: 150, kanji: "肉", onyomi: "ニク", kunyomi: "じし", meaning: "Vlees", sentenceOn: "肉料理が好きだ。", romajiOn: "Nikuryouri ga suki da.", transOn: "Ik hou van vleesgerechten.", sentenceKun: "筋肉を鍛える。", romajiKun: "Kinniku o kitaeru.", transKun: "Spieren trainen." },
+            { id: 151, kanji: "鳥", onyomi: "チョウ", kunyomi: "とり", meaning: "Vogel", sentenceOn: "小鳥のさえずり。", romajiOn: "Kotori no saezuri.", transOn: "Het getsjilp van vogeltjes.", sentenceKun: "鳥が飛んでいる。", romajiKun: "Tori ga tonde iru.", transKun: "Er vliegt een vogel." },
+            { id: 152, kanji: "魚", onyomi: "ギョ", kunyomi: "さかな", meaning: "Vis", sentenceOn: "金魚を飼う。", romajiOn: "Kingyo o kau.", transOn: "Een goudvis houden.", sentenceKun: "新鮮な魚。", romajiKun: "Shinsen na sakana.", transKun: "Verse vis." },
+            { id: 153, kanji: "料", onyomi: "リョウ", kunyomi: "はかる", meaning: "Materiaal/Kosten", sentenceOn: "無料ですか？", romajiOn: "Muryou desu ka?", transOn: "Is het gratis?", sentenceKun: "材料を揃える。", romajiKun: "Zairyou o soroeru.", transKun: "De ingrediënten verzamelen." },
+            { id: 154, kanji: "野", onyomi: "ヤ", kunyomi: "の", meaning: "Veld", sentenceOn: "野球をしよう。", romajiOn: "Yakyuu o shiyou.", transOn: "Laten we gaan honkballen.", sentenceKun: "野原で遊ぶ。", romajiKun: "Nohara de asobu.", transKun: "Spelen in het veld." },
+            { id: 155, kanji: "菜", onyomi: "サイ", kunyomi: "な", meaning: "Groente", sentenceOn: "野菜を食べる。", romajiOn: "Yasai o taberu.", transOn: "Groenten eten.", sentenceKun: "菜の花畑。", romajiKun: "Nanohana batake.", transKun: "Een veld met koolzaadbloemen." },
+            { id: 156, kanji: "茶", onyomi: "チャ", kunyomi: "さ", meaning: "Thee", sentenceOn: "お茶をどうぞ。", romajiOn: "Ocha o douzo.", transOn: "Hier is wat thee voor u.", sentenceKun: "茶道教室。", romajiKun: "Sadou kyoushitsu.", transKun: "Theeceremonieles." },
+            { id: 157, kanji: "研", onyomi: "ケン", kunyomi: "と(ぐ)", meaning: "Slijpen/Onderzoeken", sentenceOn: "研究員になる。", romajiOn: "Kenkyuu-in ni naru.", transOn: "Een onderzoeker worden.", sentenceKun: "包丁を研ぐ。", romajiKun: "Houchou o togu.", transKun: "Het keukenmes slijpen." },
+            { id: 158, kanji: "究", onyomi: "キュウ", kunyomi: "きわ(める)", meaning: "Onderzoek", sentenceOn: "究極の選択。", romajiOn: "Kyuukyoku no sentaku.", transOn: "De ultieme keuze.", sentenceKun: "道を究める。", romajiKun: "Michi o kiwameru.", transKun: "Een pad tot het uiterste bewandelen." },
+            { id: 159, kanji: "試", onyomi: "シ", kunyomi: "こころ(みる)", meaning: "Proberen/Test", sentenceOn: "試合に勝つ。", romajiOn: "Shiai ni katsu.", transOn: "De wedstrijd winnen.", sentenceKun: "試食してみる。", romajiKun: "Shishoku shite miru.", transKun: "Even proeven." },
+            { id: 160, kanji: "験", onyomi: "ケン", kunyomi: "しるし", meaning: "Examen/Ervaring", sentenceOn: "受験勉強中だ。", romajiOn: "Juken benkyou chuu da.", transOn: "Ik ben aan het studeren voor het toelatingsexamen.", sentenceKun: "経験が豊富だ。", romajiKun: "Keiken ga houfu da.", transKun: "Hij heeft veel ervaring." },
+            { id: 161, kanji: "質", onyomi: "シツ", kunyomi: "たち", meaning: "Kwaliteit/Inhoud", sentenceOn: "質問があります。", romajiOn: "Shitsumon ga arimasu.", transOn: "Ik heb een vraag.", sentenceKun: "質の高い本。", romajiKun: "Shitsu no takai hon.", transKun: "Een kwalitatief hoogwaardig boek." },
+            { id: 162, kanji: "問", onyomi: "モン", kunyomi: "と(う)", meaning: "Vraag", sentenceOn: "問題が難しい。", romajiOn: "Mondai ga muzukashii.", transOn: "Het probleem is moeilijk.", sentenceKun: "問いに答える。", romajiKun: "Toi ni kotaeru.", transKun: "Beantwoord de vraag." },
+            { id: 163, kanji: "題", onyomi: "ダイ", kunyomi: "だい", meaning: "Onderwerp", sentenceOn: "題名を決める。", romajiOn: "Daimei o kimeru.", transOn: "De titel beslissen.", sentenceKun: "宿題を忘れた。", romajiKun: "Shukudai o wasureta.", transKun: "Ik ben mijn huiswerk vergeten." },
+            { id: 164, kanji: "答", onyomi: "トウ", kunyomi: "こた(える)", meaning: "Antwoord", sentenceOn: "解答用紙に書く。", romajiOn: "Kaitou youshi ni kaku.", transOn: "Schrijven op het antwoordblad.", sentenceKun: "答えを教える。", romajiKun: "Kotae o oshieru.", transKun: "Het antwoord vertellen." },
+            { id: 165, kanji: "正", onyomi: "セイ", kunyomi: "ただ(しい)", meaning: "Correct", sentenceOn: "正月を祝う。", romajiOn: "Shougatsu o iwau.", transOn: "Nieuwjaar vieren.", sentenceKun: "正しい答え。", romajiKun: "Tadashii kotae.", transKun: "Het juiste antwoord." },
+            { id: 166, kanji: "運", onyomi: "ウン", kunyomi: "はこ(ぶ)", meaning: "Geluk/Transport", sentenceOn: "運転手さん。", romajiOn: "Untenshu-san.", transOn: "De chauffeur.", sentenceKun: "荷物を運ぶ。", romajiKun: "Nimotsu o hakobu.", transKun: "De bagage dragen." },
+            { id: 167, kanji: "動", onyomi: "ドウ", kunyomi: "うご(く)", meaning: "Bewegen", sentenceOn: "動物園に行こう。", romajiOn: "Doubutsuen ni ikou.", transOn: "Laten we naar de dierentuin gaan.", sentenceKun: "時計が動く。", romajiKun: "Tokei ga ugoku.", transKun: "De klok loopt." },
+            { id: 168, kanji: "止", onyomi: "シ", kunyomi: "と(める)", meaning: "Stoppen", sentenceOn: "中止します。", romajiOn: "Chuushi shimasu.", transOn: "Het wordt geannuleerd.", sentenceKun: "車を止めて。", romajiKun: "Kuruma o tomete.", transKun: "Stop de auto alstublieft." },
+            { id: 169, kanji: "借", onyomi: "シャク", kunyomi: "か(りる)", meaning: "Lenen", sentenceOn: "借金を返す。", romajiOn: "Shakkin o kaesu.", transOn: "De schuld terugbetalen.", sentenceKun: "本を借りる。", romajiKun: "Hon o kariru.", transKun: "Een boek lenen." },
+            { id: 170, kanji: "貸", onyomi: "タイ", kunyomi: "か(す)", meaning: "Uitlenen", sentenceOn: "賃貸マンション。", romajiOn: "Chintai manshon.", transOn: "Een huurappartement.", sentenceKun: "お金を貸して。", romajiKun: "Okane o kashite.", transKun: "Leen me wat geld alstublieft." },
+            { id: 171, kanji: "終", onyomi: "シュウ", kunyomi: "お(わる)", meaning: "Einde", sentenceOn: "終点に着いた。", romajiOn: "Shuuten ni tsuita.", transOn: "We zijn bij het eindstation aangekomen.", sentenceKun: "仕事が終わる。", romajiKun: "Shigoto ga owaru.", transKun: "Het werk is klaar." },
+            { id: 172, kanji: "開", onyomi: "カイ", kunyomi: "あ(ける)", meaning: "Openen", sentenceOn: "開始しました。", romajiOn: "Kaishi shimashita.", transOn: "Het is begonnen.", sentenceKun: "ドアを開ける。", romajiKun: "Doa o akeru.", transKun: "De deur openen." },
+            { id: 173, kanji: "閉", onyomi: "ヘイ", kunyomi: "し(める)", meaning: "Sluiten", sentenceOn: "閉会式に出る。", romajiOn: "Heikaishiki ni deru.", transOn: "De sluitingsceremonie bijwonen.", sentenceKun: "窓を閉める。", romajiKun: "Mado o shimeru.", transKun: "Het raam sluiten." },
+            { id: 174, kanji: "洗", onyomi: "セン", kunyomi: "あら(う)", meaning: "Wassen", sentenceOn: "洗濯機を回す。", romajiOn: "Sentakuki o mawasu.", transOn: "De wasmachine aanzetten.", sentenceKun: "手を洗って。", romajiKun: "Te o aratte.", transKun: "Was je handen." },
+            { id: 175, kanji: "転", onyomi: "テン", kunyomi: "ころ(ぶ)", meaning: "Draaien/Rollen", sentenceOn: "自転車で行く。", romajiOn: "Jitensha de iku.", transOn: "Met de fiets gaan.", sentenceKun: "転ばないように。", romajiKun: "Korobanai you ni.", transKun: "Zorg dat je niet valt." },
+            { id: 176, kanji: "体", onyomi: "タイ", kunyomi: "からだ", meaning: "Lichaam", sentenceOn: "体重を測る。", romajiOn: "Taijuu o hakaru.", transOn: "Je gewicht wegen.", sentenceKun: "体がだるい。", romajiKun: "Karada ga darui.", transKun: "Mijn lichaam voelt loom." },
+            { id: 177, kanji: "頭", onyomi: "トウ", kunyomi: "あたま", meaning: "Hoofd", sentenceOn: "頭脳明晰だ。", romajiOn: "Zunou meiseki da.", transOn: "Hij is zeer intelligent.", sentenceKun: "頭が痛い。", romajiKun: "Atama ga itai.", transKun: "Ik heb hoofdpijn." },
+            { id: 178, kanji: "顔", onyomi: "ガン", kunyomi: "かo", meaning: "Gezicht", sentenceOn: "洗顔料を買う。", romajiOn: "Senganryou o kau.", transOn: "Gezichtsreiniger kopen.", sentenceKun: "顔色が悪い。", romajiKun: "Kaoiro ga warui.", transKun: "Je ziet er bleek uit." },
+            { id: 179, kanji: "声", onyomi: "セイ", kunyomi: "こえ", meaning: "Stem", sentenceOn: "声明を発表する。", romajiOn: "Seimei o happyou suru.", transOn: "Een verklaring afleggen.", sentenceKun: "大きな声で。", romajiKun: "Ookina koe de.", transKun: "Met een luide stem." },
+            { id: 180, kanji: "病", onyomi: "ビョウ", kunyomi: "や(まい)", meaning: "Ziekte", sentenceOn: "病院へ行こう。", romajiOn: "Byouin e ikou.", transOn: "Laten we naar het ziekenhuis gaan.", sentenceKun: "重い病気だ。", romajiKun: "Omoi byouki da.", transKun: "Het is een ernstige ziekte." },
+            { id: 181, kanji: "院", onyomi: "イン", kunyomi: "いん", meaning: "Instituut", sentenceOn: "大学院へ進む。", romajiOn: "Daigakuin e susumu.", transOn: "Verder studeren aan de masteropleiding.", sentenceKun: "退院おめでとう。", romajiKun: "Tai-in omedetou.", transKun: "Gefeliciteerd met je ontslag uit het ziekenhuis." },
+            { id: 182, kanji: "医", onyomi: "イ", kunyomi: "い", meaning: "Dokter", sentenceOn: "医学を志す。", romajiOn: "Igaku o kokoro-zasu.", transOn: "Geneeskunde willen studeren.", sentenceKun: "名医に会った。", romajiKun: "Meii ni atta.", transKun: "Ik heb een beroemde dokter ontmoet." },
+            { id: 183, kanji: "者", onyomi: "シャ", kunyomi: "もの", meaning: "Persoon/Expert", sentenceOn: "学者が集まる。", romajiOn: "Gakusha ga atsumaru.", transOn: "Geleerden komen samen.", sentenceKun: "若者の声。", romajiKun: "Wakamono no koe.", transKun: "De stem van de jeugd." },
+            { id: 184, kanji: "薬", onyomi: "ヤク", kunyomi: "くすり", meaning: "Medicijn", sentenceOn: "薬局はどこ？", romajiOn: "Yakkyoku wa doko?", transOn: "Waar is de apotheek?", sentenceKun: "薬を飲みます。", romajiKun: "Kusuri o nomimasu.", transKun: "Het medicijn innemen." },
+            { id: 185, kanji: "暗", onyomi: "アン", kunyomi: "くら(い)", meaning: "Donker", sentenceOn: "暗証番号を打つ。", romajiOn: "Anshou bangou o utsu.", transOn: "De pincode invoeren.", sentenceKun: "外は暗いです。", romajiKun: "Soto wa kurui desu.", transKun: "Het is donker buiten." },
+            { id: 186, kanji: "明", onyomi: "メイ", kunyomi: "あか(るい)", meaning: "Licht/Helder", sentenceOn: "説明して。", romajiOn: "Setsumei shite.", transOn: "Leg het uit alstublieft.", sentenceKun: "明るい未来。", romajiKun: "Akarui mirai.", transKun: "Een zonnige toekomst." },
+            { id: 187, kanji: "広", onyomi: "コウ", kunyomi: "ひろ(い)", meaning: "Breed", sentenceOn: "広告を見る。", romajiOn: "Koukoku o miru.", transOn: "De advertentie bekijken.", sentenceKun: "広い部屋だ。", romajiKun: "Hiroi heya da.", transKun: "Het is een grote kamer." },
+            { id: 188, kanji: "重", onyomi: "ジュウ", kunyomi: "おも(い)", meaning: "Zwaar", sentenceOn: "重要な会議。", romajiOn: "Juuyou na kaigi.", transOn: "Een belangrijke vergadering.", sentenceKun: "荷物が重い。", romajiKun: "Nimotsu ga omoi.", transKun: "De tas is zwaar." },
+            { id: 189, kanji: "軽", onyomi: "ケイ", kunyomi: "かる(い)", meaning: "Licht gewicht", sentenceOn: "軽食をとる。", romajiOn: "Keishoku o toru.", transOn: "Een lichte maaltijd nemen.", sentenceKun: "軽くて便利だ。", romajiKun: "Karukute benri da.", transKun: "Het is licht en handig." },
+            { id: 190, kanji: "短", onyomi: "タン", kunyomi: "みじか(い)", meaning: "Kort", sentenceOn: "短縮営業だ。", romajiOn: "Tanshuku eigyou da.", transOn: "Er zijn verkorte openingstijden.", sentenceKun: "短い夏休み。", romajiKun: "Mijikai natsuyasumi.", transKun: "Een korte zomervakantie." },
+            { id: 191, kanji: "近", onyomi: "キン", kunyomi: "ちか(い)", meaning: "Dichtbij", sentenceOn: "近所を散歩する。", romajiOn: "Kinjo o sanpo suru.", transOn: "Een wandeling maken in de buurt.", sentenceKun: "駅が近いです。", romajiKun: "Eki ga chikai desu.", transKun: "Het station is dichtbij." },
+            { id: 192, kanji: "遠", onyomi: "エン", kunyomi: "とお(い)", meaning: "Ver weg", sentenceOn: "遠足に行く。", romajiOn: "Ensoku ni iku.", transOn: "Op schoolreis gaan.", sentenceKun: "家から遠い。", romajiKun: "Ie kara tooi.", transKun: "Het is ver van huis." },
+            { id: 193, kanji: "早", onyomi: "ソウ", kunyomi: "はや(い)", meaning: "Vroeg/Snel", sentenceOn: "早退します。", romajiOn: "Soutai shimasu.", transOn: "Ik vertrek eerder (van school/werk).", sentenceKun: "早起きは三文の徳。", romajiKun: "Hayaoki wa sanmon no toku.", transKun: "De vroege vogel vangt de worm." },
+            { id: 194, kanji: "速", onyomi: "ソク", kunyomi: "はや(い)", meaning: "Snel", sentenceOn: "速達で送る。", romajiOn: "Sokutatsu de okuru.", transOn: "Per spoedpost verzenden.", sentenceKun: "足が速い。", romajiKun: "Ashi ga hayai.", transKun: "Hij is een snelle loper." },
+            { id: 195, kanji: "遅", onyomi: "チ", kunyomi: "おそ(い)", meaning: "Laat/Traag", sentenceOn: "遅刻しないで。", romajiOn: "Chikoku shinaide.", transOn: "Kom niet te laat.", sentenceKun: "帰りが遅い。", romajiKun: "Kaeri ga osoi.", transKun: "Hij is laat thuis." },
+            { id: 196, kanji: "低", onyomi: "テイ", kunyomi: "ひく(い)", meaning: "Laag", sentenceOn: "最低の気分だ。", romajiOn: "Saite no kibun da.", transOn: "Ik voel me vreselijk.", sentenceKun: "背が低いです。", romajiKun: "Se ga hikui desu.", transKun: "Hij is klein (van lengte)." },
+            { id: 197, kanji: "弱", onyomi: "ジャク", kunyomi: "よわ(い)", meaning: "Zwak", sentenceOn: "弱点を克服する。", romajiOn: "Jakuten o kokufuku suru.", transOn: "Zwakke punten overwinnen.", sentenceKun: "気が弱いです。", romajiKun: "Ki ga yowai desu.", transKun: "Hij is nogal verlegen/timide." },
+            { id: 198, kanji: "暑", onyomi: "ショ", kunyomi: "あつ(い)", meaning: "Heet (weer)", sentenceOn: "猛暑日だ。", romajiOn: "Moushou-bi da.", transOn: "Het is een extreem hete dag.", sentenceKun: "今日は暑いですね。", romajiKun: "Kyou wa atsui desu ne.", transKun: "Het is heet vandaag, hè?" },
+            { id: 199, kanji: "寒", onyomi: "カン", kunyomi: "さむ(い)", meaning: "Koud (weer)", sentenceOn: "寒波が来る。", romajiOn: "Kanpa ga kuru.", transOn: "Er komt een koudegolf aan.", sentenceKun: "外は寒いです。", romajiKun: "Soto wa samui desu.", transKun: "Het is koud buiten." },
+            { id: 200, kanji: "春", onyomi: "シュン", kunyomi: "はる", meaning: "Lente", sentenceOn: "青春の思い出。", romajiOn: "Seishun no omoide.", transOn: "Herinneringen aan mijn jeugd.", sentenceKun: "春が来ました。", romajiKun: "Haru ga kimashita.", transKun: "De lente is gekomen." }
+        ];
+
+        // Unique storage key for the second set
+        const STORAGE_KEY = 'kanji_master_101_200_v1';
+
+        // --- Shared UI Icons ---
+        const ArchiveIcon = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+            </svg>
+        );
+
+        const ExternalLinkIcon = ({ className = "w-3 h-3" }) => (
+            <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+            </svg>
+        );
+
+        // --- Shared Tile Component ---
+        const KanjiTile = ({ kanji, onyomi, kunyomi, size = "large", colorTheme = "blue" }) => {
+            const containerStyles = {
+                large: "w-32 h-32 rounded-[32px] text-6xl",
+                medium: "w-20 h-20 rounded-[24px] text-4xl",
+                small: "w-16 h-16 rounded-[16px] text-3xl"
+            };
+            
+            const themeStyles = {
+                blue: "bg-[#D1E9FF] text-blue-900 border-blue-200",
+                amber: "bg-amber-50 text-slate-800 border-amber-100",
+                match: "bg-light-caucus-blue border-blue-200 text-blue-900"
+            };
+
+            return (
+                <div className={`flex flex-col items-center justify-center shadow-inner border ${containerStyles[size]} ${themeStyles[colorTheme]}`}>
+                    <div className="font-black kanji-font leading-none">{kanji}</div>
+                    <div className="mt-2 flex flex-col items-center">
+                        <div className="text-[9px] font-black uppercase opacity-60 tracking-tighter leading-none">On: {onyomi}</div>
+                        <div className="text-[9px] font-black uppercase opacity-60 tracking-tighter leading-none mt-0.5">Kun: {kunyomi}</div>
+                    </div>
+                </div>
+            );
+        };
+
+        function App() {
+            const [view, setView] = useState('home');
+            const [archivedIds, setArchivedIds] = useState([]);
+
+            useEffect(() => {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    try { setArchivedIds(JSON.parse(saved)); } 
+                    catch (e) { console.error("Fout bij laden", e); }
+                }
+            }, []);
+
+            const saveProgress = (newIds) => {
+                setArchivedIds(newIds);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(newIds));
+            };
+
+            const toggleArchive = (id) => {
+                const newArchived = archivedIds.includes(id) 
+                    ? archivedIds.filter(aId => aId !== id)
+                    : [...archivedIds, id];
+                saveProgress(newArchived);
+            };
+
+            const resetArchive = () => {
+                if(confirm("Weet je zeker dat je alle voortgang voor deze set wilt wissen?")) {
+                    saveProgress([]);
+                }
+            };
+
+            const activeData = useMemo(() => KANJI_DATA.filter(k => !archivedIds.includes(k.id)), [archivedIds]);
+            const masteredData = useMemo(() => KANJI_DATA.filter(k => archivedIds.includes(k.id)), [archivedIds]);
+
+            const renderView = () => {
+                switch(view) {
+                    case 'learn': return <LearnMode onBack={() => setView('home')} data={activeData} onArchive={toggleArchive} archivedCount={archivedIds.length} onReset={resetArchive} />;
+                    case 'match': return <MatchGame onBack={() => setView('home')} data={activeData} onArchive={toggleArchive} archivedIds={archivedIds} />;
+                    case 'mastery': return <MasteryMode onBack={() => setView('home')} data={masteredData} onRestore={toggleArchive} />;
+                    default: return <StartScreen onSelectMode={setView} activeCount={activeData.length} totalCount={KANJI_DATA.length} masteredCount={masteredData.length} />;
+                }
+            };
+
+            return (
+                <div className="min-h-screen selection:bg-[#D48166] selection:text-white">
+                    {renderView()}
+                </div>
+            );
+        }
+
+        const StartScreen = ({ onSelectMode, activeCount, totalCount, masteredCount }) => {
+            useEffect(() => { lucide.createIcons(); }, []);
+            return (
+                <div className="flex flex-col items-center justify-center min-h-[90vh] px-4 py-10 text-center">
+                    <div className="bg-white p-10 rounded-[40px] shadow-2xl border-b-8 border-slate-200 max-w-lg w-full">
+                        <div className="text-7xl mb-6">🏮</div>
+                        <h1 className="text-4xl font-black text-slate-900 mb-2 tracking-tighter uppercase">Kanji Master 101-200</h1>
+                        <p className="text-slate-500 mb-10 italic">Niveau: N4 / Basisschool Bovenbouw</p>
+                        
+                        <div className="grid grid-cols-2 gap-4 mb-8">
+                            <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                                <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Actief</div>
+                                <div className="text-2xl font-black text-[#055D49]">{activeCount}</div>
+                            </div>
+                            <div className="p-4 bg-amber-50 rounded-2xl border border-amber-100">
+                                <div className="text-[10px] font-black text-amber-600/60 uppercase tracking-widest mb-1">Mastery</div>
+                                <div className="text-2xl font-black text-amber-600">{masteredCount}</div>
+                            </div>
+                        </div>
+
+                        <div className="space-y-4">
+                            <button onClick={() => onSelectMode('learn')} className="w-full bg-[#055D49] hover:bg-[#044a3a] text-white font-bold py-5 rounded-2xl flex items-center justify-between px-8 transition-all hover:scale-[1.02] shadow-lg group">
+                                <div className="flex items-center gap-4 text-left">
+                                    <i data-lucide="book-open"></i>
+                                    <div>
+                                        <div className="text-lg">Leer-modus</div>
+                                        <div className="text-xs opacity-60 font-normal">Bestudeer actieve set</div>
+                                    </div>
+                                </div>
+                                <i data-lucide="chevron-right"></i>
+                            </button>
+                            <button onClick={() => onSelectMode('match')} className="w-full bg-[#D48166] hover:bg-[#c07259] text-white font-bold py-5 rounded-2xl flex items-center justify-between px-8 transition-all hover:scale-[1.02] shadow-lg group">
+                                <div className="flex items-center gap-4 text-left">
+                                    <i data-lucide="layers"></i>
+                                    <div>
+                                        <div className="text-lg">Triple Matching</div>
+                                        <div className="text-xs opacity-60 font-normal">Test je kennis</div>
+                                    </div>
+                                </div>
+                                <i data-lucide="chevron-right"></i>
+                            </button>
+                            <button onClick={() => onSelectMode('mastery')} className="w-full bg-slate-900 hover:bg-black text-white font-bold py-5 rounded-2xl flex items-center justify-between px-8 transition-all hover:scale-[1.02] shadow-lg group border-b-4 border-slate-700">
+                                <div className="flex items-center gap-4 text-left">
+                                    <i data-lucide="award" className="text-amber-400"></i>
+                                    <div>
+                                        <div className="text-lg">Kanji Mastery</div>
+                                        <div className="text-xs opacity-60 font-normal">Bekijk gearchiveerde successen</div>
+                                    </div>
+                                </div>
+                                <i data-lucide="chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const MasteryMode = ({ onBack, data, onRestore }) => {
+            const [search, setSearch] = useState("");
+            const filtered = useMemo(() => data.filter(k => k.kanji.includes(search) || k.meaning.toLowerCase().includes(search.toLowerCase())), [search, data]);
+            useEffect(() => { lucide.createIcons(); }, []);
+
+            return (
+                <div className="min-h-screen pb-20">
+                    <header className="bg-slate-900 text-white py-12 px-6 shadow-2xl mb-12 rounded-b-[60px] border-b-8 border-amber-500/30">
+                        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+                            <div className="flex items-center gap-6">
+                                <button onClick={onBack} className="bg-white/10 hover:bg-white/20 p-3 rounded-2xl transition-all"><i data-lucide="home"></i></button>
+                                <div>
+                                    <h1 className="text-3xl font-black tracking-tight uppercase flex items-center gap-3">Kanji Mastery</h1>
+                                    <p className="text-white/60 text-[10px] font-bold tracking-widest mt-1 uppercase">{data.length} KANJI BEHEERST (101-200)</p>
+                                </div>
+                            </div>
+                            <div className="relative w-full md:w-64">
+                                <i data-lucide="search" className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40"></i>
+                                <input type="text" placeholder="Zoek in archief..." className="w-full bg-white/10 border-none rounded-2xl py-4 pl-12 pr-6 text-white outline-none" value={search} onChange={(e) => setSearch(e.target.value)} />
+                            </div>
+                        </div>
+                    </header>
+                    <main className="max-w-6xl mx-auto px-6 space-y-6">
+                        {filtered.length === 0 ? (
+                            <div className="text-center py-24 bg-white rounded-[40px] border-4 border-dashed border-slate-200"><p className="text-slate-400 font-bold uppercase tracking-widest text-sm">Geen Kanji gevonden</p></div>
+                        ) : (
+                            filtered.map(item => (
+                                <div key={item.id} className="relative flex flex-col md:flex-row gap-6 p-6 bg-white rounded-[32px] border-b-4 border-amber-100 group transition-all hover:shadow-xl animate-in fade-in slide-in-from-bottom-2">
+                                    <button onClick={() => onRestore(item.id)} className="absolute top-4 right-4 p-3 rounded-2xl bg-slate-50 text-slate-300 hover:text-[#055D49] hover:bg-[#055D49]/10 transition-all flex items-center gap-2 font-black text-[10px] uppercase tracking-widest shadow-sm">
+                                        <i data-lucide="rotate-ccw"></i> <span className="hidden group-hover:inline">Herstel</span>
+                                    </button>
+                                    <div className="flex items-center gap-6 md:w-1/4">
+                                        <KanjiTile kanji={item.kanji} onyomi={item.onyomi} kunyomi={item.kunyomi} size="medium" colorTheme="amber" />
+                                        <div>
+                                            <div className="font-black text-[9px] uppercase text-slate-400 tracking-widest mb-0.5">Betekenis</div>
+                                            <div className="text-xl font-black text-slate-900 leading-tight">{item.meaning}</div>
+                                        </div>
+                                    </div>
+                                    <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div className="bg-[#00d5a0] text-white p-5 rounded-2xl shadow-sm relative overflow-hidden">
+                                            <p className="font-black mb-1 text-sm kanji-font">{item.sentenceOn}</p>
+                                            <p className="opacity-80 italic mb-1 text-[10px]">{item.romajiOn}</p>
+                                            <p className="font-bold border-t border-white/20 pt-1.5 mt-1 text-[11px]">{item.transOn}</p>
+                                        </div>
+                                        <div className="bg-[#ffb347] text-white p-5 rounded-2xl shadow-sm relative overflow-hidden">
+                                            <p className="font-black mb-1 text-sm kanji-font">{item.sentenceKun}</p>
+                                            <p className="opacity-80 italic mb-1 text-[10px]">{item.romajiKun}</p>
+                                            <p className="font-bold border-t border-white/20 pt-1.5 mt-1 text-[11px]">{item.transKun}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))
+                        )}
+                    </main>
+                </div>
+            );
+        };
+
+        const LearnMode = ({ onBack, data, onArchive, archivedCount, onReset }) => {
+            const [search, setSearch] = useState("");
+            const filtered = useMemo(() => data.filter(k => k.kanji.includes(search) || k.meaning.toLowerCase().includes(search.toLowerCase())), [search, data]);
+            useEffect(() => { lucide.createIcons(); }, []);
+            return (
+                <div className="min-h-screen pb-20">
+                    <header className="bg-[#055D49] text-white py-12 px-6 shadow-2xl mb-12 rounded-b-[60px]">
+                        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+                            <div className="flex items-center gap-6">
+                                <button onClick={onBack} className="bg-white/10 hover:bg-white/20 p-3 rounded-2xl transition-all"><i data-lucide="home"></i></button>
+                                <div><h1 className="text-3xl font-black tracking-tight uppercase">Bestuderen (101-200)</h1><p className="text-white/60 text-[10px] font-bold tracking-widest mt-1">{data.length} KANJI ACTIEF</p></div>
+                            </div>
+                            <div className="flex items-center gap-4 w-full md:w-auto">
+                                <div className="relative flex-1 md:w-64"><i data-lucide="search" className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40"></i><input type="text" placeholder="Zoek op kanji..." className="w-full bg-white/10 border-none rounded-2xl py-4 pl-12 pr-6 text-white outline-none" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+                                {archivedCount > 0 && <button onClick={onReset} className="bg-red-500/20 text-red-100 px-5 py-4 rounded-2xl text-[10px] font-black uppercase flex items-center gap-2 transition-all hover:bg-red-500/30"><i data-lucide="rotate-ccw"></i> Reset</button>}
+                            </div>
+                        </div>
+                    </header>
+                    <main className="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        {filtered.map(item => (
+                            <div key={item.id} className="group relative bg-white p-8 rounded-[40px] shadow-lg border-b-8 border-slate-200 transition-all hover:-translate-y-2 duration-300">
+                                <button onClick={() => onArchive(item.id)} className="absolute top-6 right-6 p-3 bg-slate-50 text-slate-300 hover:text-[#D48166] opacity-0 group-hover:opacity-100 transition-all rounded-2xl shadow-sm"><ArchiveIcon /></button>
+                                <div className="flex justify-between items-start mb-6">
+                                    <KanjiTile kanji={item.kanji} onyomi={item.onyomi} kunyomi={item.kunyomi} size="large" colorTheme="blue" />
+                                    <div className="text-right flex flex-col items-end">
+                                        <div className="text-[10px] font-black uppercase text-slate-400 mb-1 tracking-widest">Betekenis</div>
+                                        <div className="text-2xl font-black text-[#055D49] leading-tight mb-2">{item.meaning}</div>
+                                        <a 
+                                            href={`https://jisho.org/search/${item.kanji}%20%23kanji`} 
+                                            target="_blank" 
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-[#055D49] transition-all bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100 shadow-sm"
+                                        >
+                                            <span>Jisho</span>
+                                            <ExternalLinkIcon />
+                                        </a>
+                                    </div>
+                                </div>
+                                <div className="space-y-4">
+                                    <div className="bg-[#D48166] p-5 rounded-[24px] text-white shadow-md relative overflow-hidden">
+                                        <p className="text-sm font-bold kanji-font mb-1">{item.sentenceOn}</p>
+                                        <p className="text-[10px] opacity-70 italic mb-2 leading-none">{item.romajiOn}</p>
+                                        <p className="text-[10px] font-bold border-t border-white/20 pt-2">{item.transOn}</p>
+                                    </div>
+                                    <div className="bg-[#D48166] p-5 rounded-[24px] text-white shadow-md relative overflow-hidden">
+                                        <p className="text-sm font-bold kanji-font mb-1">{item.sentenceKun}</p>
+                                        <p className="text-[10px] opacity-70 italic mb-2 leading-none">{item.romajiKun}</p>
+                                        <p className="text-[10px] font-bold border-t border-white/20 pt-2">{item.transKun}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </main>
+                </div>
+            );
+        };
+
+        const MatchGame = ({ onBack, data, onArchive, archivedIds }) => {
+            const [gameSize, setGameSize] = useState(5);
+            const [cards, setCards] = useState([]);
+            const [selected, setSelected] = useState([]);
+            const [matchedIds, setMatchedIds] = useState([]);
+            const [history, setHistory] = useState([]);
+            const [isPlaying, setIsPlaying] = useState(false);
+
+            useEffect(() => { if(isPlaying) lucide.createIcons(); }, [isPlaying, history, matchedIds, selected]);
+
+            const initGame = useCallback(() => {
+                const count = Math.min(gameSize, data.length);
+                const shuffled = [...data].sort(() => 0.5 - Math.random()).slice(0, count);
+                const gameCards = [];
+                shuffled.forEach(item => {
+                    gameCards.push({ id: `k-${item.id}`, kanjiId: item.id, type: 'kanji', content: item.kanji, onyomi: item.onyomi, kunyomi: item.kunyomi });
+                    gameCards.push({ id: `on-${item.id}`, kanjiId: item.id, type: 'onyomi', sentence: item.sentenceOn, romaji: item.romajiOn, trans: item.transOn });
+                    gameCards.push({ id: `kun-${item.id}`, kanjiId: item.id, type: 'kunyomi', sentence: item.sentenceKun, romaji: item.romajiKun, trans: item.transKun });
+                });
+                setCards(gameCards.sort(() => 0.5 - Math.random()));
+                setMatchedIds([]);
+                setHistory([]);
+                setSelected([]);
+                setIsPlaying(true);
+            }, [gameSize, data]);
+
+            useEffect(() => {
+                if (selected.length === 3) {
+                    const [c1, c2, c3] = selected;
+                    if (c1.kanjiId === c2.kanjiId && c2.kanjiId === c3.kanjiId && new Set([c1.type, c2.type, c3.type]).size === 3) {
+                        setTimeout(() => {
+                            setMatchedIds(prev => [...prev, c1.kanjiId]);
+                            const matchedKanji = data.find(k => k.id === c1.kanjiId);
+                            if (matchedKanji) setHistory(prev => [matchedKanji, ...prev]);
+                            setSelected([]);
+                        }, 500);
+                    } else {
+                        setTimeout(() => setSelected([]), 1000);
+                    }
+                }
+            }, [selected, data]);
+
+            if (!isPlaying) {
+                return (
+                    <div className="max-w-md mx-auto py-20 px-4 text-center">
+                        <button onClick={onBack} className="mb-8 text-slate-500 flex items-center gap-2 mx-auto font-bold uppercase text-xs tracking-widest transition-all hover:text-slate-800"><i data-lucide="home"></i> Home</button>
+                        <div className="bg-white p-8 rounded-3xl shadow-xl border-b-4 border-slate-200">
+                            <h2 className="text-2xl font-black mb-6 uppercase tracking-tight">Triple Match</h2>
+                            <p className="text-xs text-slate-400 mb-8 px-4 font-bold leading-relaxed">Combineer de Kanji met de juiste Onyomi en Kunyomi zinnen.</p>
+                            <label className="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-widest">Aantal Kanji ({data.length} beschikbaar):</label>
+                            <input type="number" min="1" max={data.length} value={gameSize} onChange={(e) => setGameSize(parseInt(e.target.value) || 1)} className="w-full text-center text-3xl font-black py-4 bg-slate-100 rounded-2xl mb-8 outline-none border-2 border-transparent focus:border-pinkish-cinnamon transition-all" />
+                            <button onClick={initGame} disabled={data.length === 0} className="w-full bg-[#D48166] hover:bg-[#c07259] text-white font-black py-4 rounded-2xl shadow-lg disabled:opacity-50 transition-all uppercase tracking-widest">START GAME</button>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="max-w-6xl mx-auto px-4 py-8">
+                    <div className="flex justify-between items-center mb-8 bg-white p-4 rounded-2xl shadow-sm border-b-2 border-slate-100">
+                        <button onClick={() => setIsPlaying(false)} className="p-2 text-slate-400 hover:text-slate-600"><i data-lucide="arrow-left"></i></button>
+                        <h2 className="text-sm font-black uppercase tracking-widest text-slate-500">Gematched: {matchedIds.length} / {cards.length / 3}</h2>
+                        <button onClick={initGame} className="p-2 text-[#D48166] hover:rotate-180 transition-all duration-500"><i data-lucide="refresh-ccw"></i></button>
+                    </div>
+
+                    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 mb-12">
+                        {cards.map(card => {
+                            if (matchedIds.includes(card.kanjiId)) return <div key={card.id} className="h-44 opacity-0 pointer-events-none"></div>;
+                            const isSelected = selected.some(s => s.id === card.id);
+                            
+                            let styleClass = "bg-white border-slate-200 text-slate-800";
+                            if (card.type === 'kanji') styleClass = "bg-light-caucus-blue border-blue-200 text-blue-900";
+                            else if (card.type === 'onyomi') styleClass = "bg-[#00d5a0] border-[#00ba8b] text-white";
+                            else if (card.type === 'kunyomi') styleClass = "bg-[#ffb347] border-[#e69b32] text-white";
+
+                            return (
+                                <div key={card.id} onClick={() => !isSelected && selected.length < 3 && setSelected([...selected, card])}
+                                    className={`cursor-pointer transition-all h-44 rounded-2xl border-4 flex flex-col items-center justify-center p-3 text-center shadow-md ${styleClass} ${isSelected ? 'ring-4 ring-slate-900 scale-95 z-10 shadow-lg' : 'hover:scale-[1.02]'}`}>
+                                    {card.type === 'kanji' ? (
+                                        <KanjiTile kanji={card.content} onyomi={card.onyomi} kunyomi={card.kunyomi} size="small" colorTheme="match" />
+                                    ) : (
+                                        <div className="overflow-hidden">
+                                            <div className="text-[12px] font-black kanji-font leading-tight mb-1">{card.sentence}</div>
+                                            <div className="text-[10px] italic mb-0.5 opacity-80 leading-none">{card.romaji}</div>
+                                            <div className="text-[11px] font-bold mb-2 leading-tight">{card.trans}</div>
+                                            <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-black/10 uppercase tracking-widest">{card.type}</span>
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    {history.length > 0 && (
+                        <div className="space-y-6 bg-white p-8 rounded-[40px] shadow-lg border border-slate-100">
+                            <h3 className="text-sm font-black text-slate-400 uppercase tracking-widest mb-6 flex items-center gap-2 px-2"><i data-lucide="check-circle" className="text-green-500"></i> Match Historie</h3>
+                            <div className="space-y-4">
+                                {history.map(item => (
+                                    <div key={item.id} className="relative flex flex-col md:flex-row items-center gap-6 p-6 bg-slate-50 rounded-[32px] border border-slate-200 group animate-in fade-in slide-in-from-bottom-2">
+                                        <div className="flex flex-col items-center gap-4">
+                                            <KanjiTile kanji={item.kanji} onyomi={item.onyomi} kunyomi={item.kunyomi} size="medium" colorTheme="blue" />
+                                            <button 
+                                                onClick={() => onArchive(item.id)} 
+                                                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-sm ${archivedIds.includes(item.id) ? 'bg-[#D48166] text-white shadow-inner' : 'bg-white text-slate-400 border border-slate-200 hover:text-[#D48166] hover:border-[#D48166]'}`}
+                                            >
+                                                <ArchiveIcon className="w-3.5 h-3.5" />
+                                                <span>{archivedIds.includes(item.id) ? 'Gearchiveerd' : 'Archiveer'}</span>
+                                            </button>
+                                        </div>
+                                        
+                                        <div className="flex-1 w-full flex flex-col gap-4">
+                                            <div className="text-xl font-black text-slate-900 leading-tight border-b border-slate-200 pb-2 mb-1 flex items-center gap-3">
+                                                <span className="text-[10px] bg-slate-200 px-2 py-0.5 rounded text-slate-500 tracking-tighter">BETEKENIS</span>
+                                                {item.meaning}
+                                            </div>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <div className="bg-[#00d5a0] text-white p-5 rounded-2xl shadow-sm relative overflow-hidden">
+                                                    <p className="font-black mb-1 text-sm kanji-font">{item.sentenceOn}</p>
+                                                    <p className="opacity-80 italic mb-1 text-[10px]">{item.romajiOn}</p>
+                                                    <p className="font-bold border-t border-white/20 pt-1.5 mt-1 text-[11px]">{item.transOn}</p>
+                                                </div>
+                                                <div className="bg-[#ffb347] text-white p-5 rounded-2xl shadow-sm relative overflow-hidden">
+                                                    <p className="font-black mb-1 text-sm kanji-font">{item.sentenceKun}</p>
+                                                    <p className="opacity-80 italic mb-1 text-[10px]">{item.romajiKun}</p>
+                                                    <p className="font-bold border-t border-white/20 pt-1.5 mt-1 text-[11px]">{item.transKun}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
